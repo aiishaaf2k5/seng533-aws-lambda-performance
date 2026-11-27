@@ -1,0 +1,21 @@
+{
+  "measurement_start_utc": "2026-11-27T05:05:44.183582+00:00",
+  "measurement_end_utc": "2026-11-27T05:05:59.183582+00:00",
+  "complete": true,
+  "attempt_limit_reached": false,
+  "experiment": "pilot",
+  "mode": "concurrent",
+  "memory": 1024,
+  "clients": 5,
+  "requests": 100,
+  "duration": 15,
+  "warmup_requests": 1,
+  "warmup_seconds": 5,
+  "run": 4,
+  "output": "data/pilot",
+  "max_attempts": 150,
+  "run_id": "pilot_1024mb_5clients_run04_fa8eeeca",
+  "measurement_duration_seconds": 15,
+  "total_attempts": 80,
+  "successful_completions_in_window": 60
+}
