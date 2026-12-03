@@ -1,0 +1,22 @@
+{
+  "measurement_start_utc": "2026-12-02T05:31:25.188033+00:00",
+  "measurement_end_utc": "2026-12-02T05:33:37.402848+00:00",
+  "warm_successes": 100,
+  "complete": true,
+  "attempt_limit_reached": false,
+  "experiment": "memory",
+  "mode": "sequential",
+  "memory": 1024,
+  "clients": 1,
+  "requests": 100,
+  "duration": 60,
+  "warmup_requests": 1,
+  "warmup_seconds": 10,
+  "run": 2,
+  "output": "data/memory",
+  "max_attempts": 150,
+  "run_id": "memory_1024mb_1clients_run02_4e213612",
+  "measurement_duration_seconds": 132.21388033300173,
+  "total_attempts": 101,
+  "successful_completions_in_window": 100
+}

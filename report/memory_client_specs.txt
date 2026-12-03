@@ -1,0 +1,162 @@
+SENG 533 - AWS Lambda Performance Evaluation
+Memory Experiment (Person C) - Client Machine Specifications
+
+Date recorded: December 1, 2026
+
+All memory-allocation runs (256 / 512 / 1024 MB, 5 runs each) are
+executed from this machine and network only. This machine differs
+from the pilot machine documented in system_specs.txt, so absolute
+client latencies are not directly comparable with the pilot or the
+concurrency experiment. Comparisons between memory settings remain
+valid because every memory run uses the same machine.
+
+Machine: MacBook Pro (Mac16,1)
+Processor: Apple M4
+Physical cores: 10
+Logical processors: 10
+RAM: 16 GB
+Operating system: macOS 26.6.2 (build 25G83)
+Python version: 3.13.7 (project virtual environment .venv)
+Network connection: Wi-Fi (en0)
+Location: Calgary, Alberta, Canada
+Wi-Fi standard: 802.11ax (Wi-Fi 6), 5 GHz, channel 108, 80 MHz
+Wi-Fi link speed: 960 Mbps (transmit rate, recorded Dec 1, 2026)
+Note: link speed is the negotiated connection speed, not measured
+internet bandwidth.
+
+Python package versions (installed from requirements.txt, exact
+match to project pins):
+requests 2.32.3
+psutil 6.1.0
+pandas 2.2.3
+numpy 2.1.3
+scipy 1.14.1
+matplotlib 3.10.3
+
+Environment setup:
+  /opt/homebrew/bin/python3.13 -m venv .venv
+  .venv/bin/python -m pip install -r requirements.txt
+Activate before every session:
+  source .venv/bin/activate
+
+Test conditions
+Run order varied within each session; runs spread over at least
+two days. Background applications closed before each session.
+
+Run order design
+Runs are grouped into rounds. Each round runs every memory
+setting once, in a different order (no setting is run twice in
+a row, so memory changes before every run and each run's warm-up
+request is a cold start recorded separately).
+
+  Day 1 (Session A): Round 1, Round 2, Round 3  (9 runs, ~45 min)
+  Day 2 (Session B): Round 4, Round 5           (6 runs, ~30 min)
+
+Checklist before EVERY run
+  1. AWS Console: set memory, Save, wait for "successfully updated"
+  2. Run the command with matching --memory and --run values
+  3. Confirm "Run complete: True" and note failures/cold starts
+  4. Fill in the row below
+
+Checklist after EVERY session
+  - Run the CloudWatch Logs Insights query (README) for the session
+    time range and save as data/cloudwatch/memory_sessionX.csv
+  - Check that every run's @memorySize matches its memory label
+
+Session A
+  Date: 2026-12-01     Start time (MT): 23:03:24 (05:03:24 UTC Dec 2)   End time: 23:44 (05:44 UTC)
+  Background apps closed: Y / N    Wi-Fi Tx rate: 960 Mbps
+
+  #  Round  Memory   --run  Run ID (from output)      Complete  Failures  Notes
+  1  1      256 MB   1      memory_256mb_1clients_run01_0246e0fe   Y   0   warm-up cold (5395 ms); warm median 4958 ms
+  2  1      512 MB   1      memory_512mb_1clients_run01_4c192d6c   Y   0   warm-up cold (2975 ms); warm median 2509 ms
+  3  1      1024 MB  1      memory_1024mb_1clients_run01_5e168223  Y   0   warm-up cold (1762 ms); warm median 1309 ms
+  4  2      512 MB   2      memory_512mb_1clients_run02_171ec2d1   Y   0   warm-up cold (3012 ms); warm median 2505 ms
+  5  2      1024 MB  2      memory_1024mb_1clients_run02_4e213612  Y   0   warm-up cold (1752 ms); warm median 1306 ms
+  6  2      256 MB   2      memory_256mb_1clients_run02_defddeac   Y   0   warm-up cold (5373 ms); warm median 4916 ms
+  7  3      1024 MB  3      memory_1024mb_1clients_run03_b62ea83f  Y   0   warm-up cold (1800 ms); warm median 1305 ms
+  8  3      256 MB   3      memory_256mb_1clients_run03_b82f3267   Y   0   warm-up cold (5367 ms); warm median 4991 ms
+  9  3      512 MB   3      memory_512mb_1clients_run03_978fad16   Y   0   warm-up cold (2995 ms); warm median 2500 ms
+
+  Commands in order (set AWS memory first, then run):
+  #1  [AWS: 256 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 256 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 1 --output data/memory
+  #2  [AWS: 512 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 512 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 1 --output data/memory
+  #3  [AWS: 1024 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 1024 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 1 --output data/memory
+  #4  [AWS: 512 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 512 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 2 --output data/memory
+  #5  [AWS: 1024 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 1024 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 2 --output data/memory
+  #6  [AWS: 256 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 256 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 2 --output data/memory
+  #7  [AWS: 1024 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 1024 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 3 --output data/memory
+  #8  [AWS: 256 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 256 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 3 --output data/memory
+  #9  [AWS: 512 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 512 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 3 --output data/memory
+
+  Session A stopped after run #6 (rounds 1-2 complete). Runs #7-#9
+  (round 3) moved to next session. Memory left at 256 MB.
+
+  CloudWatch export saved: Y - combined with Session B in
+  data/cloudwatch/memory_sessions_cloudwatch.csv
+  (Logs are retained; export can be done later using the start/end
+  times above.)
+
+Session B
+  Note: Before this session the account concurrency quota was raised
+  from 10 to 1000 and the function was capped at 25 reserved
+  concurrency (for Part D). Sequential memory runs use at most one
+  concurrent execution, so this has no effect on memory results.
+  Runs #7-#9 (round 3, moved from Session A) are run first.
+
+  Date: 2026-12-02     Start time (MT): 14:22:18 (20:22:18 UTC)   End time: 15:36 (21:36 UTC)
+  Background apps closed: Y / N    Wi-Fi Tx rate: ______ Mbps
+
+  #  Round  Memory   --run  Run ID (from output)      Complete  Failures  Notes
+  10 4      1024 MB  4      memory_1024mb_1clients_run04_9a2e32e8  Y   0   warm-up cold (1744 ms); warm median 1304 ms
+  11 4      512 MB   4      memory_512mb_1clients_run04_9f3b1279   Y   0   warm-up cold (2697 ms); warm median 2241 ms (~10% faster than other 512 runs; console confirmed exactly 512 MB; CloudWatch confirms server-side Duration also ~12% faster)
+  12 4      256 MB   4      memory_256mb_1clients_run04_6747a1dd   Y   0   REPEAT (1st attempt excluded, Mac sleep); caffeinate on; warm-up cold (5425 ms); warm median 4950 ms
+  13 5      512 MB   5      memory_512mb_1clients_run05_6dc90138   Y   0   warm-up cold (3079 ms); warm median 2536 ms
+  14 5      256 MB   5      memory_256mb_1clients_run05_0d12da00   Y   0   warm-up cold (5346 ms); warm median 4916 ms
+  15 5      1024 MB  5      memory_1024mb_1clients_run05_2da0b33b  Y   0   warm-up cold (1833 ms); warm median 1291 ms
+
+  Commands in order (set AWS memory first, then run):
+  #10 [AWS: 1024 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 1024 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 4 --output data/memory
+  #11 [AWS: 512 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 512 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 4 --output data/memory
+  #12 [AWS: 256 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 256 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 4 --output data/memory
+  #13 [AWS: 512 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 512 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 5 --output data/memory
+  #14 [AWS: 256 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 256 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 5 --output data/memory
+  #15 [AWS: 1024 MB]
+      python3 scripts/load_generator.py --experiment memory --mode sequential --memory 1024 --clients 1 --requests 100 --warmup-requests 1 --max-attempts 150 --run 5 --output data/memory
+
+  CloudWatch export saved: Y - data/cloudwatch/memory_sessions_cloudwatch.csv
+  (Logs Insights, 2026-12-02 04:50-21:45 UTC, 1622 REPORT records)
+
+CloudWatch reconciliation (2026-12-02)
+  1622 records = 1515 valid-run requests + 101 excluded-run requests
+  + 6 dry-run requests (05:00 UTC, Dec 2). All 1515 valid requests
+  matched by request ID. @memorySize matches the memory label for
+  every request. Cold-start flag matches @initDuration for every
+  request (15 cold starts, one per run, init 71-95 ms).
+  Run #11 (512 MB run 4): median Lambda Duration 2101 ms vs
+  2379-2406 ms in other 512 MB runs, with unchanged network overhead
+  (~107 ms) - speed-up is server-side, consistent with faster host
+  hardware rather than a client or network effect.
+
+Excluded / repeated runs (reason required)
+  memory_256mb_1clients_run04_9bb6f67e (run #12, first attempt) -
+  EXCLUDED: client Mac entered idle sleep (on battery) at 14:57:30 MT
+  for 106 s during request #90 (pmset log; 105 s gap in resource
+  samples). Request #90 wall-clock time 129.8 s vs measured 25.8 s.
+  Documented generator failure; run repeated with sleep prevented
+  (caffeinate) and Mac on AC power. Files kept in data/memory/excluded/.
+  ______________________________________________________________
