@@ -1,0 +1,127 @@
+SENG 533 - AWS Lambda Performance Evaluation
+Concurrency Experiment (Part D) - Session Log
+
+Client machine: same MacBook Pro (Apple M4) and Wi-Fi as the memory
+experiment; see memory_client_specs.txt for full specifications.
+
+Design (from proposal)
+  Lambda memory: 1024 MB (fixed for every run)
+  Concurrent clients: 1, 5, 10, 20
+  Warm-up: 10 seconds, measurement: 60 seconds
+  Repetitions: 5 per client level (20 runs), across at least two days
+  Order varied within each session (rounds below)
+
+DECISION REQUIRED BEFORE FIRST RUN
+  Account concurrency quota is 10. With 20 clients, roughly half of
+  the requests will be throttled (HTTP 429). Throttled requests return
+  almost instantly, so throttled clients loop fast and may reach the
+  --max-attempts cap (run then reports "complete: False").
+  Chosen top level: [ ] 20 (keep, report throttling)
+                    [ ] 10 (proposal allows reducing; document change)
+                    [x] 20 after quota increase (new quota: 1000)
+  Reason / date decided: Quota increase to 1000 requested and approved
+  (us-east-2, Concurrent executions, L-B99A9384); confirmed 2026-12-02.
+  Function capped with reserved concurrency = 25 (unreserved: 975) to
+  limit cost exposure of the public Function URL. Cap is above the
+  highest tested level (20 clients), so it should not cause throttling.
+
+Attempt limits per level
+  1 client   --max-attempts 200    (~55 requests per run)
+  5 clients  --max-attempts 500    (~270 requests per run)
+  10 clients --max-attempts 900    (~540 requests per run)
+  20 clients --max-attempts 2000   (~1100 if not throttled)
+
+Checklist before EVERY session
+  - Memory experiment runs for the session are finished
+  - AWS Console: memory is 1024 MB (confirm on General configuration)
+  - No other group member is running tests
+  - source .venv/bin/activate and export LAMBDA_URL (never commit it)
+
+Checklist after EVERY run
+  - Note "Run complete", failures, HTTP 429 count, throughput
+  - Wait ~10 seconds before starting the next run
+
+Checklist after EVERY session
+  - Export Logs Insights REPORT records for the session time range to
+    data/cloudwatch/concurrency_sessionX.csv
+  - Note CloudWatch metrics for the session window (1-minute period):
+    ConcurrentExecutions (max), Throttles (sum), Errors (sum)
+
+Run order
+  Round 1: 1, 5, 10, 20
+  Round 2: 5, 20, 1, 10
+  Round 3: 10, 1, 20, 5
+  Round 4: 20, 10, 5, 1
+  Round 5: 5, 1, 20, 10
+
+  Day 1 (Session A): Rounds 1-3 (12 runs, ~20 min)
+  Day 2 (Session B): Rounds 4-5 (8 runs, ~13 min)
+
+Session A
+  Date: 2026-12-02     Start time (MT): 15:43:54 (21:43:54 UTC)   End time: 16:00:07 (22:00:07 UTC)
+  Memory confirmed 1024 MB: Y (set for memory run #15, unchanged)
+  Reserved concurrency 25, account quota 1000. Mac on AC, caffeinate on.
+  All 12 runs executed back-to-back by script with 10 s pauses.
+
+  #   Round  Clients  --run  Run ID                    Complete  Fail  429  Throughput  Notes
+  1   1      1        1      concurrency_1024mb_1clients_run01_8a630786  Y  0  0  0.767 rps  median 1295 / p95 1374 ms; 1 envs; 1 cold in warm-up
+  2   1      5        1      concurrency_1024mb_5clients_run01_2037fe37  Y  0  0  3.750 rps  median 1315 / p95 1570 ms; 5 envs; 4 cold in warm-up
+  3   1      10       1      concurrency_1024mb_10clients_run01_7c7c215f  Y  0  0  7.500 rps  median 1305 / p95 1396 ms; 10 envs; 5 cold in warm-up
+  4   1      20       1      concurrency_1024mb_20clients_run01_3b287291  Y  0  0  15.333 rps  median 1309 / p95 1360 ms; 20 envs; 10 cold in warm-up
+  5   2      5        2      concurrency_1024mb_5clients_run02_0d4a4fe7  Y  0  0  3.750 rps  median 1306 / p95 1390 ms; 5 envs; 0 cold in warm-up
+  6   2      20       2      concurrency_1024mb_20clients_run02_c66fee3b  Y  0  0  14.750 rps  median 1314 / p95 1568 ms; 20 envs; 0 cold in warm-up
+  7   2      1        2      concurrency_1024mb_1clients_run02_39be3eff  Y  0  0  0.750 rps  median 1334 / p95 1443 ms; 1 envs; 0 cold in warm-up
+  8   2      10       2      concurrency_1024mb_10clients_run02_025bf9d0  Y  0  0  7.667 rps  median 1306 / p95 1353 ms; 10 envs; 0 cold in warm-up
+  9   3      10       3      concurrency_1024mb_10clients_run03_fdc9ccff  Y  0  0  7.500 rps  median 1311 / p95 1364 ms; 10 envs; 0 cold in warm-up
+  10  3      1        3      concurrency_1024mb_1clients_run03_4e8c3b3b  Y  0  0  0.750 rps  median 1331 / p95 1434 ms; 1 envs; 0 cold in warm-up
+  11  3      20       3      concurrency_1024mb_20clients_run03_d0c6935b  Y  0  0  14.983 rps  median 1319 / p95 1573 ms; 20 envs; 12 cold in warm-up
+  12  3      5        3      concurrency_1024mb_5clients_run03_dbe80a70  Y  0  0  3.750 rps  median 1314 / p95 1405 ms; 5 envs; 0 cold in warm-up
+
+  Commands in order (memory stays 1024 MB for all):
+  #1  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 1 --duration 60 --warmup-seconds 10 --max-attempts 200 --run 1 --output data/concurrency
+  #2  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 5 --duration 60 --warmup-seconds 10 --max-attempts 500 --run 1 --output data/concurrency
+  #3  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 10 --duration 60 --warmup-seconds 10 --max-attempts 900 --run 1 --output data/concurrency
+  #4  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 20 --duration 60 --warmup-seconds 10 --max-attempts 2000 --run 1 --output data/concurrency
+  #5  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 5 --duration 60 --warmup-seconds 10 --max-attempts 500 --run 2 --output data/concurrency
+  #6  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 20 --duration 60 --warmup-seconds 10 --max-attempts 2000 --run 2 --output data/concurrency
+  #7  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 1 --duration 60 --warmup-seconds 10 --max-attempts 200 --run 2 --output data/concurrency
+  #8  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 10 --duration 60 --warmup-seconds 10 --max-attempts 900 --run 2 --output data/concurrency
+  #9  python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 10 --duration 60 --warmup-seconds 10 --max-attempts 900 --run 3 --output data/concurrency
+  #10 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 1 --duration 60 --warmup-seconds 10 --max-attempts 200 --run 3 --output data/concurrency
+  #11 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 20 --duration 60 --warmup-seconds 10 --max-attempts 2000 --run 3 --output data/concurrency
+  #12 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 5 --duration 60 --warmup-seconds 10 --max-attempts 500 --run 3 --output data/concurrency
+
+  CloudWatch export saved: data/cloudwatch/concurrency_sessionA.csv  Y (5,738 REPORT records, 21:43-22:01 UTC, exported 2026-12-03)
+  Metrics: max ConcurrentExecutions 20  Throttles 0  Errors 0
+
+Session B
+  Date: 2026-12-03     Start time (MT): 14:43:56 (20:43:56 UTC)   End time: 14:54:52 (20:54:52 UTC)
+  Memory confirmed 1024 MB: Y (AWS Console, 2026-12-03)   Wi-Fi Tx rate: not recorded
+  Reserved concurrency 25 (confirmed in Console). Mac on AC, caffeinate -d on.
+  All 8 runs executed back-to-back by script with 10 s pauses.
+
+  #   Round  Clients  --run  Run ID                    Complete  Fail  429  Throughput  Notes
+  13  4      20      4      concurrency_1024mb_20clients_run04_0f2feb97  Y  0  0  15.417 rps  median 1269 / p95 1564 ms; 20 envs; 20 cold in warm-up
+  14  4      10      4      concurrency_1024mb_10clients_run04_69f0b1ab  Y  0  0  7.833 rps  median 1266 / p95 1330 ms; 10 envs; 0 cold in warm-up
+  15  4      5       4      concurrency_1024mb_5clients_run04_d838162b  Y  0  0  3.917 rps  median 1265 / p95 1321 ms; 5 envs; 0 cold in warm-up
+  16  4      1       4      concurrency_1024mb_1clients_run04_ebc1ddbb  Y  0  0  0.783 rps  median 1268 / p95 1425 ms; 1 envs; 0 cold in warm-up
+  17  5      5       5      concurrency_1024mb_5clients_run05_8aac58a5  Y  0  0  3.917 rps  median 1271 / p95 1336 ms; 5 envs; 0 cold in warm-up
+  18  5      1       5      concurrency_1024mb_1clients_run05_723d82a8  Y  0  0  0.767 rps  median 1281 / p95 1372 ms; 1 envs; 0 cold in warm-up
+  19  5      20      5      concurrency_1024mb_20clients_run05_9eae8455  Y  0  0  15.767 rps  median 1269 / p95 1332 ms; 21 envs; 12 cold in warm-up + 1 cold during measurement
+  20  5      10      5      concurrency_1024mb_10clients_run05_0676a3c5  Y  0  0  7.833 rps  median 1280 / p95 1335 ms; 10 envs; 0 cold in warm-up
+
+  Commands in order (memory stays 1024 MB for all):
+  #13 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 20 --duration 60 --warmup-seconds 10 --max-attempts 2000 --run 4 --output data/concurrency
+  #14 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 10 --duration 60 --warmup-seconds 10 --max-attempts 900 --run 4 --output data/concurrency
+  #15 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 5 --duration 60 --warmup-seconds 10 --max-attempts 500 --run 4 --output data/concurrency
+  #16 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 1 --duration 60 --warmup-seconds 10 --max-attempts 200 --run 4 --output data/concurrency
+  #17 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 5 --duration 60 --warmup-seconds 10 --max-attempts 500 --run 5 --output data/concurrency
+  #18 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 1 --duration 60 --warmup-seconds 10 --max-attempts 200 --run 5 --output data/concurrency
+  #19 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 20 --duration 60 --warmup-seconds 10 --max-attempts 2000 --run 5 --output data/concurrency
+  #20 python3 scripts/load_generator.py --experiment concurrency --mode concurrent --memory 1024 --clients 10 --duration 60 --warmup-seconds 10 --max-attempts 900 --run 5 --output data/concurrency
+
+  CloudWatch export saved: data/cloudwatch/concurrency_sessionB.csv  Y (3,942 REPORT records, 20:43-20:56 UTC)
+  Metrics: max ConcurrentExecutions 20  Throttles 0  Errors 0
+
+Excluded / repeated runs (reason required)
+  ______________________________________________________________

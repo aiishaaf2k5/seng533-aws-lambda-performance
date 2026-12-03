@@ -1,0 +1,21 @@
+{
+  "measurement_start_utc": "2026-12-02T21:50:49.425390+00:00",
+  "measurement_end_utc": "2026-12-02T21:51:49.425390+00:00",
+  "complete": true,
+  "attempt_limit_reached": false,
+  "experiment": "concurrency",
+  "mode": "concurrent",
+  "memory": 1024,
+  "clients": 20,
+  "requests": 100,
+  "duration": 60,
+  "warmup_requests": 1,
+  "warmup_seconds": 10,
+  "run": 2,
+  "output": "data/concurrency",
+  "max_attempts": 2000,
+  "run_id": "concurrency_1024mb_20clients_run02_c66fee3b",
+  "measurement_duration_seconds": 60,
+  "total_attempts": 1045,
+  "successful_completions_in_window": 885
+}
