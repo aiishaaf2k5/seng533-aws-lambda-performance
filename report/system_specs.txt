@@ -1,6 +1,5 @@
 SENG 533 - AWS Lambda Performance Evaluation
-Client Machine Specifications
-
+Pilot Client Machine Specifications
 Date recorded: November 26, 2026
 
 Processor: Intel Core 7 150U
@@ -25,7 +24,7 @@ Ephemeral storage: 512 MB
 Timeout: 30 seconds
 Authentication: NONE
 Invoke mode: BUFFERED
-Unreserved account concurrency: 10
+Account concurrency quota during pilot testing: 10
 Provisioned concurrency: None
 Prime limit: 500000
 Expected prime count: 41538
@@ -38,9 +37,9 @@ Warm execution duration: 1215.56 ms
 Maximum memory used: 32 MB
 Preliminary client response time: 1457.5192 ms
 
-Note: Preliminary verification results are excluded
-from the formal experimental dataset. Client machine
-selection is pending group confirmation.
+Note: This machine was used for preliminary verification
+and pilot testing only. All formal experiments were conducted
+on the MacBook Pro documented in memory_client_specs.txt.
 
 AWS Budget Configuration
 Budget name: SENG533-Lambda-Monthly-10USD
@@ -111,3 +110,11 @@ Wi-Fi link speed represents the negotiated connection
 speed, not measured internet bandwidth.
 AWS budget notifications and alert thresholds still
 require verification.
+
+Formal Experiment Update - December 2026
+
+The same MacBook Pro and network were used for both formal
+experiments. The AWS account concurrency quota was increased
+to 1000 on December 2, and reserved concurrency was set to 25.
+
+All pilot measurements remain excluded from the formal analysis.

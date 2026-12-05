@@ -3,12 +3,11 @@ Memory Experiment (Person C) - Client Machine Specifications
 
 Date recorded: December 1, 2026
 
-All memory-allocation runs (256 / 512 / 1024 MB, 5 runs each) are
-executed from this machine and network only. This machine differs
-from the pilot machine documented in system_specs.txt, so absolute
-client latencies are not directly comparable with the pilot or the
-concurrency experiment. Comparisons between memory settings remain
-valid because every memory run uses the same machine.
+All formal memory and concurrency experiments were conducted
+using the same machine and network. This machine differs from
+the pilot machine documented in system_specs.txt. Absolute
+client latencies from the pilot tests are therefore not
+directly comparable with the formal experiments.
 
 Machine: MacBook Pro (Mac16,1)
 Processor: Apple M4
@@ -49,8 +48,8 @@ setting once, in a different order (no setting is run twice in
 a row, so memory changes before every run and each run's warm-up
 request is a cold start recorded separately).
 
-  Day 1 (Session A): Round 1, Round 2, Round 3  (9 runs, ~45 min)
-  Day 2 (Session B): Round 4, Round 5           (6 runs, ~30 min)
+Day 1 (Session A): Rounds 1-2 (6 valid runs)
+Day 2 (Session B): Rounds 3-5 (9 valid runs)
 
 Checklist before EVERY run
   1. AWS Console: set memory, Save, wait for "successfully updated"
@@ -63,6 +62,7 @@ Checklist after EVERY session
     time range and save as data/cloudwatch/memory_sessionX.csv
   - Check that every run's @memorySize matches its memory label
 
+Note: Entries #7-#9 below were completed during Session B.
 Session A
   Date: 2026-12-01     Start time (MT): 23:03:24 (05:03:24 UTC Dec 2)   End time: 23:44 (05:44 UTC)
   Background apps closed: Y / N    Wi-Fi Tx rate: 960 Mbps
@@ -148,9 +148,10 @@ CloudWatch reconciliation (2026-12-02)
   every request. Cold-start flag matches @initDuration for every
   request (15 cold starts, one per run, init 71-95 ms).
   Run #11 (512 MB run 4): median Lambda Duration 2101 ms vs
-  2379-2406 ms in other 512 MB runs, with unchanged network overhead
-  (~107 ms) - speed-up is server-side, consistent with faster host
-  hardware rather than a client or network effect.
+2379-2406 ms in other 512 MB runs, with similar additional
+client-side overhead (~107 ms). The difference is primarily
+in Lambda execution duration. The underlying cause was not
+confirmed, and the run was retained in the analysis.
 
 Excluded / repeated runs (reason required)
   memory_256mb_1clients_run04_9bb6f67e (run #12, first attempt) -

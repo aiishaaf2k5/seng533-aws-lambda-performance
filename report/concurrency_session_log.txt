@@ -11,19 +11,14 @@ Design (from proposal)
   Repetitions: 5 per client level (20 runs), across at least two days
   Order varied within each session (rounds below)
 
-DECISION REQUIRED BEFORE FIRST RUN
-  Account concurrency quota is 10. With 20 clients, roughly half of
-  the requests will be throttled (HTTP 429). Throttled requests return
-  almost instantly, so throttled clients loop fast and may reach the
-  --max-attempts cap (run then reports "complete: False").
-  Chosen top level: [ ] 20 (keep, report throttling)
-                    [ ] 10 (proposal allows reducing; document change)
-                    [x] 20 after quota increase (new quota: 1000)
-  Reason / date decided: Quota increase to 1000 requested and approved
-  (us-east-2, Concurrent executions, L-B99A9384); confirmed 2026-12-02.
-  Function capped with reserved concurrency = 25 (unreserved: 975) to
-  limit cost exposure of the public Function URL. Cap is above the
-  highest tested level (20 clients), so it should not cause throttling.
+Concurrency Quota Decision Before Testing
+The initial account concurrency quota was 10. To allow testing
+with 20 concurrent clients, a quota increase to 1000 was
+requested and approved on December 2, 2026 (us-east-2).
+
+Reserved concurrency was set to 25, leaving 975 unreserved
+executions. The reserved limit was above the highest tested
+client level of 20.
 
 Attempt limits per level
   1 client   --max-attempts 200    (~55 requests per run)
@@ -123,5 +118,25 @@ Session B
   CloudWatch export saved: data/cloudwatch/concurrency_sessionB.csv  Y (3,942 REPORT records, 20:43-20:56 UTC)
   Metrics: max ConcurrentExecutions 20  Throttles 0  Errors 0
 
-Excluded / repeated runs (reason required)
-  ______________________________________________________________
+Data Exclusions
+
+All 20 concurrency runs were retained for response time,
+throughput, failure rate, and cold-start analysis.
+
+Resource monitoring ended prematurely during the following run:
+
+concurrency_1024mb_5clients_run03_dbe80a70
+
+Only 18 of the expected 60 measurement resource samples were
+recorded (30% coverage). The cause was not confirmed.
+
+This run was excluded from the aggregated resource utilization
+analysis only. All original data was preserved.
+
+Resource monitoring completeness was assessed using at least
+95% sample coverage and a maximum allowable gap of 2 seconds,
+including the start and end of the measurement window.
+
+The resource analysis therefore includes 19 concurrency runs,
+with four repetitions at five clients and five repetitions
+at each remaining client level.
